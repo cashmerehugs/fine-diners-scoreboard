@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Fine Diners — Push-Up Scoreboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --white: #ffffff;
+  --off-white: #fafaf8;
+  --cream: #f5f4f0;
+  --black: #1a1a1a;
+  --black-light: #333;
+  --gray: #888;
+  --gray-light: #bbb;
+  --gray-border: #e5e3de;
+  --gray-bg: #f0efeb;
+  --salmon: #d4856a;
+  --salmon-light: #e8a48e;
+  --salmon-pale: #f5ddd3;
+  --salmon-deep: #c06a4f;
+  --red: #c44;
+  --red-pale: #fce8e8;
+  --green: #4a8c5c;
+  --green-pale: #e4f2e8;
+  --mono: 'IBM Plex Mono', 'Space Mono', 'Courier New', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--mono);
+  background: var(--white);
+  color: var(--black);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* === ACCENT BAR === */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--salmon);
+  z-index: 999;
+}
+
+/* === HEADER === */
+header {
+  padding: 3rem 2rem 2rem;
+  border-bottom: 1px solid var(--gray-border);
+  position: relative;
+}
+
+header h1 {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--gray-light);
+  letter-spacing: 0.6em;
+  text-transform: uppercase;
+}
+
+header .subtitle {
+  font-size: 0.65rem;
+  color: var(--black);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-top: 1.5rem;
+  font-weight: 700;
+}
+
+.today-date {
+  font-size: 0.65rem;
+  color: var(--gray);
+  margin-top: 0.5rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* === USER BAR === */
+.user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gray-border);
+}
+
+.user-bar-name {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--salmon);
+}
+
+.logout-btn {
+  background: transparent;
+  border: 1px solid var(--gray-border);
+  color: var(--gray);
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.4rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.logout-btn:hover { border-color: var(--salmon); color: var(--black); }
+
+/* === LOGIN SCREEN === */
+.login-screen {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+  padding-left: calc(2rem + 4px);
+}
+
+.login-container {
+  max-width: 380px;
+  margin: 0 auto;
+}
+
+.login-label {
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: var(--gray);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+}
+
+.member-select-grid {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--gray-border);
+}
+
+.member-select-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--gray-border);
+  padding: 1rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--black);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.2s;
+  text-align: left;
+  width: 100%;
+}
+
+.member-select-btn:last-child { border-bottom: none; }
+.member-select-btn:hover { background: var(--cream); }
+
+.pin-status {
+  margin-left: auto;
+  font-size: 0.45rem;
+  font-weight: 700;
+  color: var(--gray-light);
+  letter-spacing: 0.2em;
+}
+
+.pin-status.set { color: var(--green); }
+
+.login-selected-member {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--black);
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--gray-border);
+}
+
+.pin-input-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.pin-digit, .pin-digit-confirm {
+  width: 52px;
+  height: 60px;
+  border: 2px solid var(--gray-border);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--black);
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+
+.pin-digit:focus, .pin-digit-confirm:focus {
+  border-color: var(--salmon);
+}
+
+.pin-error {
+  font-size: 0.55rem;
+  color: var(--red);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  min-height: 1.2rem;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.login-submit-btn {
+  background: var(--salmon);
+  color: var(--white);
+  border: none;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  padding: 0.85rem 2.5rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 1rem;
+  display: block;
+  width: 100%;
+}
+
+.login-submit-btn:hover { background: var(--salmon-deep); }
+
+.login-back-btn {
+  background: transparent;
+  border: 1px solid var(--gray-border);
+  color: var(--gray);
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.65rem 1.5rem;
+  cursor: pointer;
+  margin-top: 0.75rem;
+  display: block;
+  width: 100%;
+  transition: all 0.2s;
+}
+
+.login-back-btn:hover { border-color: var(--salmon); color: var(--black); }
+
+/* === READ-ONLY CHECK-IN STATUS === */
+.checkin-status-readonly {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: var(--gray-light);
+  flex-shrink: 0;
+}
+
+.checkin-status-readonly.done { color: var(--salmon); }
+
+.member-name .you-tag {
+  font-size: 0.5rem;
+  color: var(--salmon);
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  margin-left: 0.5rem;
+}
+
+/* === NAV TABS === */
+nav {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--gray-border);
+  background: var(--white);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+nav button {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--gray);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 1rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.25s;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+nav button:hover { color: var(--black); }
+
+nav button.active {
+  color: var(--black);
+  border-bottom-color: var(--salmon);
+}
+
+/* === MAIN === */
+main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 2rem 5rem;
+  padding-left: calc(2rem + 4px);
+}
+
+.section { display: none; }
+.section.active { display: block; }
+
+.section-title {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: var(--black);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--gray-border);
+}
+
+/* === TODAY SECTION === */
+.member-checkin-card {
+  border-bottom: 1px solid var(--gray-border);
+  padding: 1.25rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.3s;
+}
+
+.member-checkin-card:last-child { border-bottom: none; }
+
+.member-checkin-card .member-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.member-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.65rem;
+  color: var(--white);
+  background: var(--black);
+  flex-shrink: 0;
+  letter-spacing: 0.05em;
+}
+
+.member-name {
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.member-week-summary {
+  font-size: 0.6rem;
+  color: var(--gray);
+  margin-top: 0.25rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.checkin-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 0;
+  border: 2px solid var(--gray-border);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.checkin-btn::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--salmon);
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.checkin-btn.checked {
+  border-color: var(--salmon);
+  background: var(--salmon);
+}
+
+.checkin-btn.checked::after { transform: scale(1); }
+
+.checkin-btn .check-icon {
+  position: relative;
+  z-index: 1;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.3s 0.1s;
+  color: var(--white);
+  font-weight: 700;
+}
+
+.checkin-btn.checked .check-icon { opacity: 1; transform: scale(1); }
+
+.checkin-btn .empty-icon {
+  position: relative;
+  z-index: 1;
+  color: var(--gray-light);
+  transition: opacity 0.2s;
+}
+
+.checkin-btn.checked .empty-icon { opacity: 0; position: absolute; }
+
+@keyframes ripple {
+  0% { transform: scale(0); opacity: 0.6; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+.checkin-btn .ripple {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: var(--salmon-light);
+  z-index: 2;
+  animation: ripple 0.6s ease-out forwards;
+}
+
+/* Day selector */
+.day-selector {
+  display: flex;
+  gap: 0;
+  margin-bottom: 2rem;
+  border: 1px solid var(--gray-border);
+}
+
+.day-btn {
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--gray-border);
+  color: var(--gray);
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  padding: 0.6rem 0;
+  flex: 1;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  text-align: center;
+}
+
+.day-btn:last-child { border-right: none; }
+.day-btn:hover { background: var(--cream); color: var(--black); }
+.day-btn.active { background: var(--salmon); color: var(--white); }
+.day-btn.today:not(.active) { color: var(--salmon); }
+.day-btn.future { opacity: 0.25; pointer-events: none; }
+
+/* === WEEKLY TRACKER === */
+.weekly-grid { margin-bottom: 1.5rem; }
+
+.week-row {
+  border-bottom: 1px solid var(--gray-border);
+  padding: 1.5rem 0;
+}
+
+.week-row:last-child { border-bottom: none; }
+
+.week-row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.week-row-name {
+  font-weight: 700;
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.week-row-count { font-size: 0.65rem; color: var(--gray); font-weight: 500; letter-spacing: 0.1em; }
+.week-row-count.complete { color: var(--salmon); font-weight: 700; }
+.week-row-count.danger { color: var(--red); font-weight: 700; }
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0;
+  border: 1px solid var(--gray-border);
+}
+
+.week-day {
+  text-align: center;
+  padding: 0.6rem 0;
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-right: 1px solid var(--gray-border);
+}
+
+.week-day:last-child { border-right: none; }
+.week-day .day-label { color: var(--gray); margin-bottom: 0.4rem; font-size: 0.5rem; letter-spacing: 0.15em; }
+.week-day .day-status { font-size: 1rem; line-height: 1; }
+.week-day.done { background: var(--salmon-pale); }
+.week-day.done .day-status { color: var(--salmon-deep); }
+.week-day.missed .day-status { color: var(--gray-light); }
+.week-day.today-col { background: var(--cream); }
+.week-day.future-col .day-status { color: #e0ddd8; }
+
+.week-streak { font-size: 0.6rem; margin-top: 0.75rem; display: flex; align-items: center; gap: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+.streak-badge { background: var(--salmon); color: var(--white); padding: 0.25rem 0.75rem; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.15em; }
+.streak-badge.fire { background: var(--salmon); }
+
+.at-risk-banner { background: var(--red-pale); border-left: 3px solid var(--red); padding: 0.6rem 0.85rem; margin-top: 0.75rem; font-size: 0.6rem; color: var(--red); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+
+/* === DINNER DEBT === */
+.debt-board { margin-bottom: 3rem; }
+.debt-card { border-bottom: 1px solid var(--gray-border); padding: 1.25rem 0; display: flex; align-items: center; justify-content: space-between; }
+.debt-card:last-child { border-bottom: none; }
+.debt-left { display: flex; align-items: center; gap: 1rem; }
+.debt-name { font-weight: 700; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.debt-plates { font-size: 1rem; letter-spacing: 0.1rem; margin-top: 0.2rem; }
+.debt-count { text-align: right; }
+.debt-number { font-family: var(--mono); font-size: 1.8rem; font-weight: 700; color: var(--salmon); }
+.debt-label { font-size: 0.5rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.2em; }
+.debt-zero .debt-number { color: var(--green); }
+.debt-zero .member-avatar { background: var(--green); }
+
+.wall-of-shame { border: 1px solid var(--gray-border); border-left: 4px solid var(--salmon); padding: 2rem; text-align: center; }
+.wall-of-shame h3 { font-family: var(--mono); color: var(--gray); font-size: 0.55rem; font-weight: 700; letter-spacing: 0.35em; text-transform: uppercase; margin-bottom: 1rem; }
+.wall-of-shame .shame-name { font-family: var(--mono); font-size: 1rem; color: var(--black); font-weight: 700; letter-spacing: 0.25em; text-transform: uppercase; }
+.wall-of-shame .shame-detail { font-size: 0.6rem; color: var(--gray); margin-top: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.no-shame { color: var(--green); font-size: 0.65rem; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; }
+
+/* === LEADERBOARD & STATS === */
+.stat-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--gray-border); margin-bottom: 2.5rem; }
+.stat-card { padding: 1.25rem; text-align: center; border-right: 1px solid var(--gray-border); border-bottom: 1px solid var(--gray-border); }
+.stat-card:nth-child(2n) { border-right: none; }
+.stat-card:nth-child(n+3) { border-bottom: none; }
+.stat-card .stat-value { font-family: var(--mono); font-size: 1.6rem; font-weight: 700; color: var(--black); }
+.stat-card .stat-label { font-size: 0.5rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.2em; margin-top: 0.35rem; }
+
+.badge-card { border-bottom: 1px solid var(--gray-border); padding: 1.25rem 0; display: flex; align-items: center; gap: 1rem; }
+.badge-card:last-child { border-bottom: none; margin-bottom: 2rem; }
+.badge-icon { font-size: 1.5rem; flex-shrink: 0; width: 40px; text-align: center; }
+.badge-info h4 { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.25em; color: var(--gray); margin-bottom: 0.2rem; font-weight: 400; }
+.badge-info .badge-holder { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; color: var(--black); letter-spacing: 0.15em; text-transform: uppercase; }
+.badge-info .badge-detail { font-size: 0.6rem; color: var(--gray); letter-spacing: 0.08em; margin-top: 0.15rem; }
+
+.leaderboard-table { border: 1px solid var(--gray-border); overflow: hidden; }
+.lb-row { display: flex; align-items: center; padding: 1rem 1.25rem; border-bottom: 1px solid var(--gray-border); transition: background 0.2s; }
+.lb-row:last-child { border-bottom: none; }
+.lb-row:hover { background: var(--cream); }
+.lb-rank { width: 28px; font-weight: 700; font-size: 0.75rem; color: var(--gray); flex-shrink: 0; }
+.lb-row:first-child .lb-rank { color: var(--salmon); }
+.lb-name { flex: 1; font-weight: 700; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.lb-stat { font-size: 0.65rem; font-weight: 500; color: var(--gray); text-align: right; letter-spacing: 0.1em; }
+.lb-bar-wrap { width: 80px; height: 3px; background: var(--gray-border); overflow: hidden; margin-left: 0.75rem; }
+.lb-bar { height: 100%; background: var(--salmon); transition: width 0.6s ease; }
+
+/* === WEEK NAVIGATION === */
+.week-nav { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-bottom: 2rem; }
+.week-nav button { background: transparent; border: 1px solid var(--gray-border); color: var(--gray); width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; transition: all 0.2s; font-family: var(--mono); }
+.week-nav button:hover { border-color: var(--salmon); color: var(--black); }
+.week-nav button:disabled { opacity: 0.15; pointer-events: none; }
+.week-nav .week-label { font-size: 0.6rem; font-weight: 700; color: var(--black); min-width: 160px; text-align: center; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* === UTILITIES === */
+.fade-in { animation: fadeIn 0.4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes checkPop { 0% { transform: scale(0.3); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.check-pop { animation: checkPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--white); }
+::-webkit-scrollbar-thumb { background: var(--gray-border); }
+::-webkit-scrollbar-thumb:hover { background: var(--gray-light); }
+
+/* === RESPONSIVE === */
+@media (min-width: 768px) {
+  header { padding: 3.5rem 3rem 2rem; }
+  main { padding: 2.5rem 3rem 5rem; padding-left: calc(3rem + 4px); }
+  nav button { padding: 1rem 2rem; }
+  .login-screen { padding: 3rem 3rem; padding-left: calc(3rem + 4px); }
+}
+
+@media (max-width: 480px) {
+  header { padding: 2rem 1.25rem 1.5rem; }
+  main { padding: 1.5rem 1.25rem 4rem; padding-left: calc(1.25rem + 4px); }
+  nav button { padding: 0.75rem 0.75rem; font-size: 0.5rem; letter-spacing: 0.15em; }
+  .day-btn { font-size: 0.5rem; }
+  .login-screen { padding: 2rem 1.25rem; padding-left: calc(1.25rem + 4px); }
+  .pin-digit, .pin-digit-confirm { width: 46px; height: 52px; font-size: 1.1rem; }
+  .pin-input-row { gap: 0.5rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>T &nbsp; H &nbsp; E &nbsp;&nbsp;&nbsp; F &nbsp; I &nbsp; N &nbsp; E &nbsp;&nbsp;&nbsp; D &nbsp; I &nbsp; N &nbsp; E &nbsp; R &nbsp; S</h1>
+  <div class="subtitle">Push-Up Scoreboard</div>
+  <div class="today-date" id="todayDate"></div>
+  <div class="user-bar" id="userBar" style="display:none;">
+    <span class="user-bar-name" id="userBarName"></span>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen" style="display:none;">
+  <div class="login-container">
+    <h2 class="section-title">Member Login</h2>
+
+    <!-- Step 1: Name selection -->
+    <div id="loginStep1">
+      <div class="login-label">Select Your Name</div>
+      <div class="member-select-grid" id="memberSelectGrid"></div>
+    </div>
+
+    <!-- Step 2: PIN entry -->
+    <div id="loginStep2" style="display:none;">
+      <div class="login-selected-member" id="loginSelectedName"></div>
+      <div class="login-label" id="pinPromptLabel">Enter Your 4-Digit PIN</div>
+      <div class="pin-input-row" id="pinRow">
+        <input type="password" maxlength="1" class="pin-digit" data-index="0" inputmode="numeric">
+        <input type="password" maxlength="1" class="pin-digit" data-index="1" inputmode="numeric">
+        <input type="password" maxlength="1" class="pin-digit" data-index="2" inputmode="numeric">
+        <input type="password" maxlength="1" class="pin-digit" data-index="3" inputmode="numeric">
+      </div>
+      <div class="pin-error" id="pinError"></div>
+
+      <!-- Confirm PIN (first-time setup only) -->
+      <div id="pinConfirmRow" style="display:none;">
+        <div class="login-label" style="margin-top:1rem;">Confirm Your PIN</div>
+        <div class="pin-input-row">
+          <input type="password" maxlength="1" class="pin-digit-confirm" data-index="0" inputmode="numeric">
+          <input type="password" maxlength="1" class="pin-digit-confirm" data-index="1" inputmode="numeric">
+          <input type="password" maxlength="1" class="pin-digit-confirm" data-index="2" inputmode="numeric">
+          <input type="password" maxlength="1" class="pin-digit-confirm" data-index="3" inputmode="numeric">
+        </div>
+        <div class="pin-error" id="pinConfirmError"></div>
+      </div>
+
+      <button class="login-submit-btn" id="pinSubmitBtn">Enter</button>
+      <button class="login-back-btn" id="loginBackBtn">&#8249; Back</button>
+    </div>
+  </div>
+</div>
+
+<nav style="display:none;">
+  <button class="active" data-tab="today">Today</button>
+  <button data-tab="weekly">Weekly</button>
+  <button data-tab="debt">Dinner Debt</button>
+  <button data-tab="stats">Stats</button>
+</nav>
+
+<main style="display:none;">
+  <!-- TODAY -->
+  <div class="section active" id="today">
+    <h2 class="section-title">Daily Check-In</h2>
+    <div class="day-selector" id="daySelector"></div>
+    <div id="checkinList"></div>
+  </div>
+
+  <!-- WEEKLY -->
+  <div class="section" id="weekly">
+    <h2 class="section-title">Weekly Tracker</h2>
+    <div class="week-nav">
+      <button id="weekPrev">&#8249;</button>
+      <span class="week-label" id="weekLabel"></span>
+      <button id="weekNext">&#8250;</button>
+    </div>
+    <div class="weekly-grid" id="weeklyGrid"></div>
+  </div>
+
+  <!-- DINNER DEBT -->
+  <div class="section" id="debt">
+    <h2 class="section-title">Dinner Debt Board</h2>
+    <div class="debt-board" id="debtBoard"></div>
+    <div class="wall-of-shame" id="wallOfShame"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="section" id="stats">
+    <h2 class="section-title">Leaderboard &amp; Stats</h2>
+    <div id="badgeSection"></div>
+    <div class="stat-cards" id="groupStats"></div>
+    <h3 style="font-family:var(--mono);color:var(--black);font-size:0.6rem;font-weight:700;letter-spacing:0.35em;text-transform:uppercase;margin:2rem 0 1rem;padding-bottom:1rem;border-bottom:1px solid var(--gray-border);">All-Time Rankings</h3>
+    <div class="leaderboard-table" id="leaderboard"></div>
+  </div>
+</main>
+
+<script>
+// =================== CONSTANTS ===================
+const MEMBERS = ['Sebastian', 'Ben', 'Renzi', 'Anthony', 'Mike'];
+const REQUIRED_DAYS = 6;
+const STORAGE_KEY = 'fineDinersPushups';
+const PIN_STORAGE_KEY = 'fineDinersPins';
+const SESSION_STORAGE_KEY = 'fineDinersSession';
+const DATA_VERSION_KEY = 'fineDinersDataVersion';
+const DATA_RESET_DATE = '2026-02-23';
+const SESSION_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+// =================== DATA WIPE ===================
+function performDataResetIfNeeded() {
+  const currentVersion = localStorage.getItem(DATA_VERSION_KEY);
+  if (currentVersion !== DATA_RESET_DATE) {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.setItem(DATA_VERSION_KEY, DATA_RESET_DATE);
+  }
+}
+
+// =================== DATA LAYER ===================
+function loadData() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) return JSON.parse(raw);
+  return { checkins: {} };
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function toggleCheckin(dateStr, member) {
+  const loggedIn = getLoggedInMember();
+  if (member !== loggedIn) return;
+
+  const data = loadData();
+  if (!data.checkins[dateStr]) data.checkins[dateStr] = {};
+  if (data.checkins[dateStr][member]) {
+    delete data.checkins[dateStr][member];
+  } else {
+    data.checkins[dateStr][member] = true;
+  }
+  saveData(data);
+}
+
+function isCheckedIn(dateStr, member) {
+  const data = loadData();
+  return !!(data.checkins[dateStr] && data.checkins[dateStr][member]);
+}
+
+// =================== PIN SYSTEM ===================
+function loadPins() {
+  const raw = localStorage.getItem(PIN_STORAGE_KEY);
+  if (raw) return JSON.parse(raw);
+  const initial = {};
+  MEMBERS.forEach(m => initial[m] = null);
+  return initial;
+}
+
+function savePins(pins) {
+  localStorage.setItem(PIN_STORAGE_KEY, JSON.stringify(pins));
+}
+
+function hasPinSetup(member) {
+  const pins = loadPins();
+  return pins[member] !== null && pins[member] !== undefined;
+}
+
+async function hashPin(pin) {
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(pin + 'fineDinersSalt2026');
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) {
+    // Fallback for environments without crypto.subtle
+    let hash = 0;
+    const str = pin + 'fineDinersSalt2026';
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return 'fb_' + Math.abs(hash).toString(16);
+  }
+}
+
+async function setupPin(member, pin) {
+  const pins = loadPins();
+  pins[member] = await hashPin(pin);
+  savePins(pins);
+}
+
+async function verifyPin(member, pin) {
+  const pins = loadPins();
+  const hashed = await hashPin(pin);
+  return pins[member] === hashed;
+}
+
+// =================== SESSION ===================
+function getSession() {
+  const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+  if (!raw) return null;
+  const session = JSON.parse(raw);
+  if (Date.now() - session.loginTimestamp > SESSION_EXPIRY_MS) {
+    clearSession();
+    return null;
+  }
+  if (!MEMBERS.includes(session.loggedInMember)) {
+    clearSession();
+    return null;
+  }
+  return session;
+}
+
+function setSession(member) {
+  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+    loggedInMember: member,
+    loginTimestamp: Date.now()
+  }));
+}
+
+function clearSession() {
+  localStorage.removeItem(SESSION_STORAGE_KEY);
+}
+
+function getLoggedInMember() {
+  const session = getSession();
+  return session ? session.loggedInMember : null;
+}
+
+// =================== DATE UTILS ===================
+function toDateStr(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseDate(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function getMonday(d) {
+  const dt = new Date(d);
+  const day = dt.getDay();
+  const diff = day === 0 ? -6 : 1 - day;
+  dt.setDate(dt.getDate() + diff);
+  dt.setHours(0, 0, 0, 0);
+  return dt;
+}
+
+function getWeekDates(monday) {
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push(d);
+  }
+  return dates;
+}
+
+function formatDateShort(d) {
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function formatDateFull(d) {
+  return d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+const todayStr = toDateStr(today);
+const currentMonday = getMonday(today);
+
+// =================== STATE ===================
+let selectedDate = todayStr;
+let viewWeekOffset = 0;
+let loginSelectedMember = null;
+let isSetupMode = false;
+
+// =================== APP STATE ===================
+function updateAppState() {
+  const member = getLoggedInMember();
+  const loginScreen = document.getElementById('loginScreen');
+  const nav = document.querySelector('nav');
+  const main = document.querySelector('main');
+  const userBar = document.getElementById('userBar');
+  const userBarName = document.getElementById('userBarName');
+
+  if (member) {
+    loginScreen.style.display = 'none';
+    nav.style.display = 'flex';
+    main.style.display = 'block';
+    userBar.style.display = 'flex';
+    userBarName.textContent = 'Logged in as ' + member;
+    renderCurrentTab();
+  } else {
+    loginScreen.style.display = 'block';
+    nav.style.display = 'none';
+    main.style.display = 'none';
+    userBar.style.display = 'none';
+    renderLoginScreen();
+  }
+}
+
+// =================== LOGIN SCREEN ===================
+function renderLoginScreen() {
+  loginSelectedMember = null;
+  isSetupMode = false;
+
+  document.getElementById('loginStep1').style.display = 'block';
+  document.getElementById('loginStep2').style.display = 'none';
+
+  const grid = document.getElementById('memberSelectGrid');
+  const pins = loadPins();
+
+  grid.innerHTML = MEMBERS.map(member => {
+    const hasPin = pins[member] !== null && pins[member] !== undefined;
+    return `<button class="member-select-btn" data-member="${member}">
+      <div class="member-avatar" style="width:28px;height:28px;font-size:0.6rem;">${member[0]}</div>
+      ${member}
+      <span class="pin-status ${hasPin ? 'set' : ''}">${hasPin ? 'PIN SET' : 'NEW'}</span>
+    </button>`;
+  }).join('');
+
+  grid.querySelectorAll('.member-select-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      loginSelectedMember = btn.dataset.member;
+      showPinEntry();
+    });
+  });
+}
+
+function showPinEntry() {
+  document.getElementById('loginStep1').style.display = 'none';
+  document.getElementById('loginStep2').style.display = 'block';
+  document.getElementById('loginSelectedName').textContent = loginSelectedMember;
+
+  const hasPin = hasPinSetup(loginSelectedMember);
+  isSetupMode = !hasPin;
+
+  const label = document.getElementById('pinPromptLabel');
+  const confirmRow = document.getElementById('pinConfirmRow');
+
+  if (isSetupMode) {
+    label.textContent = 'Create a 4-Digit PIN';
+    confirmRow.style.display = 'block';
+  } else {
+    label.textContent = 'Enter Your 4-Digit PIN';
+    confirmRow.style.display = 'none';
+  }
+
+  clearPinInputs();
+  document.querySelector('.pin-digit[data-index="0"]').focus();
+  document.getElementById('pinError').textContent = '';
+  document.getElementById('pinConfirmError').textContent = '';
+}
+
+function clearPinInputs() {
+  document.querySelectorAll('.pin-digit').forEach(input => input.value = '');
+  document.querySelectorAll('.pin-digit-confirm').forEach(input => input.value = '');
+}
+
+function getPinValue(selector) {
+  return Array.from(document.querySelectorAll(selector)).map(d => d.value).join('');
+}
+
+function setupPinInputAutoAdvance() {
+  document.querySelectorAll('.pin-digit, .pin-digit-confirm').forEach(input => {
+    input.addEventListener('input', (e) => {
+      e.target.value = e.target.value.replace(/[^0-9]/g, '');
+      if (e.target.value.length === 1) {
+        const idx = parseInt(e.target.dataset.index);
+        const isConfirm = e.target.classList.contains('pin-digit-confirm');
+        const selector = isConfirm ? '.pin-digit-confirm' : '.pin-digit';
+        if (idx + 1 < 4) {
+          document.querySelector(`${selector}[data-index="${idx + 1}"]`).focus();
+        } else if (!isConfirm && isSetupMode) {
+          document.querySelector('.pin-digit-confirm[data-index="0"]').focus();
+        }
+      }
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && e.target.value === '') {
+        const idx = parseInt(e.target.dataset.index);
+        const isConfirm = e.target.classList.contains('pin-digit-confirm');
+        const selector = isConfirm ? '.pin-digit-confirm' : '.pin-digit';
+        if (idx > 0) {
+          const prev = document.querySelector(`${selector}[data-index="${idx - 1}"]`);
+          prev.focus();
+          prev.value = '';
+        } else if (isConfirm && idx === 0) {
+          const prev = document.querySelector('.pin-digit[data-index="3"]');
+          prev.focus();
+          prev.value = '';
+        }
+      }
+      if (e.key === 'Enter') {
+        document.getElementById('pinSubmitBtn').click();
+      }
+    });
+  });
+}
+
+// PIN Submit
+document.getElementById('pinSubmitBtn').addEventListener('click', async () => {
+  const pin = getPinValue('.pin-digit');
+  const errorEl = document.getElementById('pinError');
+  const confirmErrorEl = document.getElementById('pinConfirmError');
+
+  errorEl.textContent = '';
+  confirmErrorEl.textContent = '';
+
+  if (pin.length !== 4) {
+    errorEl.textContent = 'Enter all 4 digits';
+    return;
+  }
+
+  if (isSetupMode) {
+    const confirmPin = getPinValue('.pin-digit-confirm');
+    if (confirmPin.length !== 4) {
+      confirmErrorEl.textContent = 'Confirm all 4 digits';
+      return;
+    }
+    if (pin !== confirmPin) {
+      confirmErrorEl.textContent = 'PINs do not match';
+      clearPinInputs();
+      document.querySelector('.pin-digit[data-index="0"]').focus();
+      return;
+    }
+    await setupPin(loginSelectedMember, pin);
+    setSession(loginSelectedMember);
+    updateAppState();
+  } else {
+    const valid = await verifyPin(loginSelectedMember, pin);
+    if (valid) {
+      setSession(loginSelectedMember);
+      updateAppState();
+    } else {
+      errorEl.textContent = 'Incorrect PIN';
+      clearPinInputs();
+      document.querySelector('.pin-digit[data-index="0"]').focus();
+    }
+  }
+});
+
+// Back button
+document.getElementById('loginBackBtn').addEventListener('click', () => {
+  renderLoginScreen();
+});
+
+// Logout
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  clearSession();
+  updateAppState();
+});
+
+// =================== NAVIGATION ===================
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(btn.dataset.tab);
+    target.classList.add('active');
+    target.classList.add('fade-in');
+    renderCurrentTab();
+  });
+});
+
+function renderCurrentTab() {
+  const activeTab = document.querySelector('nav button.active').dataset.tab;
+  if (activeTab === 'today') renderToday();
+  else if (activeTab === 'weekly') renderWeekly();
+  else if (activeTab === 'debt') renderDebt();
+  else if (activeTab === 'stats') renderStats();
+}
+
+// =================== HEADER ===================
+document.getElementById('todayDate').textContent = formatDateFull(today).toUpperCase();
+
+// =================== TODAY SECTION ===================
+function renderToday() {
+  renderDaySelector();
+  renderCheckinList();
+}
+
+function renderDaySelector() {
+  const container = document.getElementById('daySelector');
+  const weekDates = getWeekDates(currentMonday);
+  container.innerHTML = weekDates.map((d, i) => {
+    const ds = toDateStr(d);
+    const isToday = ds === todayStr;
+    const isFuture = d > today;
+    const isActive = ds === selectedDate;
+    let cls = 'day-btn';
+    if (isActive) cls += ' active';
+    if (isToday) cls += ' today';
+    if (isFuture) cls += ' future';
+    return `<button class="${cls}" data-date="${ds}">${DAY_NAMES[i]}${isToday ? ' *' : ''}</button>`;
+  }).join('');
+
+  container.querySelectorAll('.day-btn:not(.future)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedDate = btn.dataset.date;
+      renderToday();
+    });
+  });
+}
+
+function renderCheckinList() {
+  const container = document.getElementById('checkinList');
+  const weekDates = getWeekDates(currentMonday);
+  const loggedIn = getLoggedInMember();
+
+  container.innerHTML = MEMBERS.map(member => {
+    const checked = isCheckedIn(selectedDate, member);
+    const weekCount = weekDates.filter(d => toDateStr(d) <= todayStr && isCheckedIn(toDateStr(d), member)).length;
+    const initial = member[0];
+    const isCurrentUser = (member === loggedIn);
+
+    let actionHtml;
+    if (isCurrentUser) {
+      actionHtml = `<button class="checkin-btn ${checked ? 'checked' : ''}" data-member="${member}">
+        <span class="empty-icon">&#9711;</span>
+        <span class="check-icon">&#10003;</span>
+      </button>`;
+    } else {
+      actionHtml = `<div class="checkin-status-readonly ${checked ? 'done' : ''}">
+        ${checked ? '&#10003;' : '&#9711;'}
+      </div>`;
+    }
+
+    return `
+      <div class="member-checkin-card fade-in">
+        <div class="member-info">
+          <div class="member-avatar">${initial}</div>
+          <div>
+            <div class="member-name">${member}${isCurrentUser ? '<span class="you-tag">(you)</span>' : ''}</div>
+            <div class="member-week-summary">${weekCount} / ${REQUIRED_DAYS} this week</div>
+          </div>
+        </div>
+        ${actionHtml}
+      </div>`;
+  }).join('');
+
+  container.querySelectorAll('.checkin-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const member = btn.dataset.member;
+      if (member !== loggedIn) return;
+
+      toggleCheckin(selectedDate, member);
+      const nowChecked = isCheckedIn(selectedDate, member);
+
+      if (nowChecked) {
+        btn.classList.add('checked');
+        const ripple = document.createElement('span');
+        ripple.className = 'ripple';
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+        btn.querySelector('.check-icon').classList.add('check-pop');
+        setTimeout(() => btn.querySelector('.check-icon').classList.remove('check-pop'), 350);
+      } else {
+        btn.classList.remove('checked');
+      }
+
+      const card = btn.closest('.member-checkin-card');
+      const wDates = getWeekDates(currentMonday);
+      const wCount = wDates.filter(d => toDateStr(d) <= todayStr && isCheckedIn(toDateStr(d), member)).length;
+      card.querySelector('.member-week-summary').textContent = `${wCount} / ${REQUIRED_DAYS} this week`;
+    });
+  });
+}
+
+// =================== WEEKLY SECTION ===================
+function renderWeekly() {
+  const monday = new Date(currentMonday);
+  monday.setDate(monday.getDate() + viewWeekOffset * 7);
+  const weekDates = getWeekDates(monday);
+  const isCurrentWeek = viewWeekOffset === 0;
+
+  document.getElementById('weekLabel').textContent =
+    isCurrentWeek ? 'This Week' : `${formatDateShort(weekDates[0])} — ${formatDateShort(weekDates[6])}`;
+
+  document.getElementById('weekPrev').disabled = false;
+  document.getElementById('weekNext').disabled = viewWeekOffset >= 0;
+
+  const grid = document.getElementById('weeklyGrid');
+  grid.innerHTML = MEMBERS.map(member => {
+    let doneCount = 0;
+    const daysHtml = weekDates.map((d, i) => {
+      const ds = toDateStr(d);
+      const done = isCheckedIn(ds, member);
+      if (done) doneCount++;
+      const isTodayCol = ds === todayStr;
+      const isFuture = d > today;
+      let cls = 'week-day';
+      if (done) cls += ' done';
+      else if (!isFuture) cls += ' missed';
+      if (isTodayCol) cls += ' today-col';
+      if (isFuture) cls += ' future-col';
+      return `<div class="${cls}">
+        <div class="day-label">${DAY_NAMES[i]}</div>
+        <div class="day-status">${done ? '&#10003;' : (isFuture ? '&middot;' : '&times;')}</div>
+      </div>`;
+    }).join('');
+
+    const complete = doneCount >= REQUIRED_DAYS;
+    const dayOfWeek = today.getDay() === 0 ? 7 : today.getDay();
+    const remainingDays = isCurrentWeek ? 7 - dayOfWeek : 0;
+    const possibleTotal = doneCount + remainingDays;
+    const atRisk = isCurrentWeek && !complete && possibleTotal >= REQUIRED_DAYS && doneCount < REQUIRED_DAYS && dayOfWeek >= 4;
+    const failed = !isCurrentWeek && doneCount < REQUIRED_DAYS;
+
+    let countClass = '';
+    if (complete) countClass = 'complete';
+    else if (atRisk || failed) countClass = 'danger';
+
+    let streakHtml = '';
+    if (complete) {
+      streakHtml = `<div class="week-streak"><span class="streak-badge fire">6/6 COMPLETE</span></div>`;
+    } else if (atRisk) {
+      streakHtml = `<div class="at-risk-banner">AT RISK — NEEDS ${REQUIRED_DAYS - doneCount} MORE DAY${REQUIRED_DAYS - doneCount > 1 ? 'S' : ''} WITH ${remainingDays} DAY${remainingDays !== 1 ? 'S' : ''} LEFT</div>`;
+    }
+
+    return `<div class="week-row fade-in">
+      <div class="week-row-header">
+        <div class="week-row-name"><span class="member-avatar" style="width:26px;height:26px;font-size:0.55rem;">${member[0]}</span> ${member}</div>
+        <div class="week-row-count ${countClass}">${doneCount} / 7</div>
+      </div>
+      <div class="week-days">${daysHtml}</div>
+      ${streakHtml}
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('weekPrev').addEventListener('click', () => { viewWeekOffset--; renderWeekly(); });
+document.getElementById('weekNext').addEventListener('click', () => { if (viewWeekOffset < 0) { viewWeekOffset++; renderWeekly(); } });
+
+// =================== DINNER DEBT ===================
+function getCompletedWeeks() {
+  const data = loadData();
+  const allDates = Object.keys(data.checkins).sort();
+  if (allDates.length === 0) return [];
+
+  const earliest = parseDate(allDates[0]);
+  const lastSunday = new Date(currentMonday);
+  lastSunday.setDate(lastSunday.getDate() - 1);
+
+  if (earliest > lastSunday) return [];
+
+  const weeks = [];
+  let mon = getMonday(earliest);
+  while (mon <= lastSunday) {
+    const weekDates = getWeekDates(mon);
+    const sunday = weekDates[6];
+    if (sunday <= today) {
+      weeks.push(weekDates);
+    }
+    mon = new Date(mon);
+    mon.setDate(mon.getDate() + 7);
+  }
+  return weeks;
+}
+
+function getDebts() {
+  const weeks = getCompletedWeeks();
+  const debts = {};
+  MEMBERS.forEach(m => debts[m] = 0);
+
+  weeks.forEach(weekDates => {
+    MEMBERS.forEach(member => {
+      const count = weekDates.filter(d => isCheckedIn(toDateStr(d), member)).length;
+      if (count < REQUIRED_DAYS) debts[member]++;
+    });
+  });
+  return debts;
+}
+
+function renderDebt() {
+  const debts = getDebts();
+  const sorted = MEMBERS.map(m => ({ name: m, debt: debts[m] }))
+    .sort((a, b) => b.debt - a.debt);
+
+  const board = document.getElementById('debtBoard');
+  board.innerHTML = sorted.map(m => {
+    const plates = m.debt > 0 ? Array(Math.min(m.debt, 10)).fill('&#127869;').join(' ') : '—';
+    const zeroClass = m.debt === 0 ? ' debt-zero' : '';
+    return `<div class="debt-card${zeroClass} fade-in">
+      <div class="debt-left">
+        <div class="member-avatar" style="width:32px;height:32px;font-size:0.65rem;">${m.name[0]}</div>
+        <div>
+          <div class="debt-name">${m.name}</div>
+          <div class="debt-plates">${plates}</div>
+        </div>
+      </div>
+      <div class="debt-count">
+        <div class="debt-number">${m.debt}</div>
+        <div class="debt-label">dinner${m.debt !== 1 ? 's' : ''} owed</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const shame = document.getElementById('wallOfShame');
+  const maxDebt = sorted[0].debt;
+  if (maxDebt > 0) {
+    const shameful = sorted.filter(m => m.debt === maxDebt);
+    shame.innerHTML = `
+      <h3>Wall of Shame</h3>
+      ${shameful.map(m => `<div class="shame-name">${m.name}</div>`).join('')}
+      <div class="shame-detail">${maxDebt} dinner${maxDebt > 1 ? 's' : ''} owed — time to book a reservation</div>`;
+  } else {
+    shame.innerHTML = `
+      <h3>Wall of Shame</h3>
+      <div class="no-shame">Everyone is clean. No debts... yet.</div>`;
+  }
+}
+
+// =================== STATS ===================
+function getAllTimeStats() {
+  const data = loadData();
+  const allDates = Object.keys(data.checkins).sort();
+  const stats = {};
+
+  MEMBERS.forEach(m => {
+    stats[m] = { totalDays: 0, streak: 0, percentage: 0 };
+  });
+
+  allDates.forEach(ds => {
+    MEMBERS.forEach(m => {
+      if (data.checkins[ds] && data.checkins[ds][m]) {
+        stats[m].totalDays++;
+      }
+    });
+  });
+
+  const weeks = getCompletedWeeks();
+  MEMBERS.forEach(m => {
+    let streak = 0;
+    for (let i = weeks.length - 1; i >= 0; i--) {
+      const count = weeks[i].filter(d => isCheckedIn(toDateStr(d), m)).length;
+      if (count >= REQUIRED_DAYS) streak++;
+      else break;
+    }
+    stats[m].streak = streak;
+  });
+
+  if (allDates.length > 0) {
+    const earliest = parseDate(allDates[0]);
+    let totalPossible = 0;
+    const d = new Date(earliest);
+    while (d <= today) {
+      totalPossible++;
+      d.setDate(d.getDate() + 1);
+    }
+    MEMBERS.forEach(m => {
+      stats[m].percentage = totalPossible > 0 ? Math.round((stats[m].totalDays / totalPossible) * 100) : 0;
+    });
+  }
+
+  return stats;
+}
+
+function renderStats() {
+  const stats = getAllTimeStats();
+  const weeks = getCompletedWeeks();
+
+  const badgeSection = document.getElementById('badgeSection');
+  const byStreak = [...MEMBERS].sort((a, b) => stats[b].streak - stats[a].streak);
+  const byPercentage = [...MEMBERS].sort((a, b) => stats[b].percentage - stats[a].percentage);
+  const mostConsistent = byPercentage[0];
+  const biggestSlacker = byPercentage[byPercentage.length - 1];
+
+  badgeSection.innerHTML = `
+    <div class="badge-card fade-in">
+      <div class="badge-icon">&#128081;</div>
+      <div class="badge-info">
+        <h4>Most Consistent</h4>
+        <div class="badge-holder">${mostConsistent}</div>
+        <div class="badge-detail">${stats[mostConsistent].percentage}% completion rate</div>
+      </div>
+    </div>
+    <div class="badge-card fade-in">
+      <div class="badge-icon">&#128564;</div>
+      <div class="badge-info">
+        <h4>Biggest Slacker</h4>
+        <div class="badge-holder">${biggestSlacker}</div>
+        <div class="badge-detail">${stats[biggestSlacker].percentage}% completion rate</div>
+      </div>
+    </div>
+    <div class="badge-card fade-in">
+      <div class="badge-icon">&#128293;</div>
+      <div class="badge-info">
+        <h4>Longest Active Streak</h4>
+        <div class="badge-holder">${byStreak[0]}</div>
+        <div class="badge-detail">${stats[byStreak[0]].streak} consecutive week${stats[byStreak[0]].streak !== 1 ? 's' : ''}</div>
+      </div>
+    </div>`;
+
+  const groupContainer = document.getElementById('groupStats');
+  const totalGroupDays = MEMBERS.reduce((sum, m) => sum + stats[m].totalDays, 0);
+  const avgPercentage = Math.round(MEMBERS.reduce((sum, m) => sum + stats[m].percentage, 0) / MEMBERS.length);
+
+  let weeklyGroupRate = 0;
+  if (weeks.length > 0) {
+    let totalCompleted = 0;
+    weeks.forEach(weekDates => {
+      MEMBERS.forEach(m => {
+        const count = weekDates.filter(d => isCheckedIn(toDateStr(d), m)).length;
+        if (count >= REQUIRED_DAYS) totalCompleted++;
+      });
+    });
+    weeklyGroupRate = Math.round((totalCompleted / (weeks.length * MEMBERS.length)) * 100);
+  }
+
+  groupContainer.innerHTML = `
+    <div class="stat-card fade-in">
+      <div class="stat-value">${totalGroupDays}</div>
+      <div class="stat-label">Total Days Logged</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value">${avgPercentage}%</div>
+      <div class="stat-label">Avg Completion</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value">${weeklyGroupRate}%</div>
+      <div class="stat-label">Weekly Group Rate</div>
+    </div>
+    <div class="stat-card fade-in">
+      <div class="stat-value">${weeks.length}</div>
+      <div class="stat-label">Weeks Tracked</div>
+    </div>`;
+
+  const lb = document.getElementById('leaderboard');
+  const maxDays = Math.max(...MEMBERS.map(m => stats[m].totalDays), 1);
+  const sorted = [...MEMBERS].sort((a, b) => stats[b].totalDays - stats[a].totalDays);
+
+  lb.innerHTML = sorted.map((m, i) => {
+    const pct = Math.round((stats[m].totalDays / maxDays) * 100);
+    return `<div class="lb-row fade-in">
+      <div class="lb-rank">${i + 1}</div>
+      <div class="lb-name">${m}</div>
+      <div class="lb-stat">${stats[m].totalDays} DAYS</div>
+      <div class="lb-bar-wrap"><div class="lb-bar" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// =================== INIT ===================
+performDataResetIfNeeded();
+setupPinInputAutoAdvance();
+updateAppState();
+</script>
+</body>
+</html>
